@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+<!-- JARVIS TEST 123 -->
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -250,8 +251,8 @@ function listen(){
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "YOUR_PROJECT_URL";
-const SUPABASE_PUBLISHABLE_KEY = "YOUR_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://feghfblvlypplhknatuj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9w0vyjqcsWPBVOQL-DZo2Q_d4jtnNhY";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -292,5 +293,99 @@ color:white;
     <p id="jarvis-message"></p>
   </div>
 </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const authScreen = document.getElementById("jarvis-auth");
+    const signupButton = document.getElementById("jarvis-signup");
+    const loginButton = document.getElementById("jarvis-login");
+    const emailInput = document.getElementById("jarvis-email");
+    const passwordInput = document.getElementById("jarvis-password");
+    const message = document.getElementById("jarvis-message");
+
+    if (!authScreen || !signupButton || !loginButton ||
+        !emailInput || !passwordInput || !message) {
+        console.error("JARVIS authentication elements missing.");
+        return;
+    }
+
+    function showMessage(text) {
+        message.textContent = text;
+    }
+
+    // CREATE ACCOUNT
+    signupButton.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email || !password) {
+            showMessage("Enter your email and password.");
+            return;
+        }
+
+        showMessage("Creating account...");
+
+        try {
+            const { error } = await supabaseClient.auth.signUp({
+                email,
+                password
+            });
+
+            if (error) throw error;
+
+            showMessage("Account created! Check your email.");
+        } catch (error) {
+            showMessage("Error: " + error.message);
+        }
+    });
+
+    // SIGN IN
+    loginButton.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email || !password) {
+            showMessage("Enter your email and password.");
+            return;
+        }
+
+        showMessage("Signing in...");
+
+        try {
+            const { error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+            if (error) throw error;
+
+            showMessage("Welcome back!");
+            authScreen.style.display = "none";
+
+        } catch (error) {
+            showMessage("Sign-in failed: " + error.message);
+        }
+    });
+
+    // CHECK FOR AN EXISTING SESSION
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        console.error("Session error:", error.message);
+    }
+
+    if (data.session) {
+        authScreen.style.display = "none";
+    }
+
+    // KEEP THE SCREEN UPDATED WHEN AUTH STATE CHANGES
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        authScreen.style.display = session ? "none" : "flex";
+    });
+});
+</script>
 </body>
 </html>
