@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b18">
+<title>JARVIS AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b18;color:#e8f4ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ padding:22px;text-align:center;
+ border-bottom:1px solid #173653;
+}
+header h1{
+ margin:0;color:#43cfff;letter-spacing:8px;
+ font-size:30px;text-shadow:0 0 18px #168bff;
+}
+header p{color:#7898b5;font-size:12px;letter-spacing:3px}
+.status{color:#46e6b0;font-size:12px}
+main{max-width:700px;margin:auto;padding:20px}
+.core-area{text-align:center;padding:25px 0}
+.core{
+ width:145px;height:145px;border-radius:50%;
+ margin:auto;border:2px solid #35caff;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 20px #087ccf, inset 0 0 25px #087ccf;
+ animation:pulse 3s infinite;
+}
+.core span{font-size:38px;color:#66dfff}
+@keyframes pulse{
+ 50%{box-shadow:0 0 38px #087ccf,inset 0 0 35px #087ccf}
+}
+.clock{color:#55cfff;font-size:23px;margin-top:20px}
+.date{color:#7898b5;font-size:12px;margin-top:6px}
+.panel{
+ background:#0a1728;border:1px solid #173653;
+ border-radius:12px;padding:15px;margin-top:18px;
+}
+.panel h3{color:#51cfff;font-size:13px;letter-spacing:2px}
+#chat{
+ height:260px;overflow-y:auto;
+ display:flex;flex-direction:column;gap:12px;
+}
+.message{
+ padding:11px 13px;border-radius:10px;
+ max-width:90%;font-size:14px;line-height:1.5;
+ white-space:pre-wrap;
+}
+.jarvis{background:#102943;align-self:flex-start}
+.user{background:#075b80;align-self:flex-end}
+.label{font-size:10px;color:#65cfff;margin-bottom:4px}
+.input-row{display:flex;gap:8px;margin-top:12px}
+input{
+ min-width:0;flex:1;background:#071323;
+ border:1px solid #245477;border-radius:8px;
+ padding:13px;color:white;font-size:14px;
+}
+button{
+ background:#087bb5;color:white;border:0;
+ border-radius:8px;padding:12px 15px;
+ font-weight:bold;cursor:pointer;
+}
+button:active{opacity:.7}
+.voice{background:#16456b}
+.small{
+ color:#7898b5;font-size:11px;text-align:center;
+ line-height:1.6;margin-top:15px
+}
+footer{text-align:center;color:#47647e;font-size:11px;padding:25px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>J.A.R.V.I.S.</h1>
+<p>PERSONAL ARTIFICIAL INTELLIGENCE</p>
+<div class="status">● SYSTEM ONLINE — LOCAL MODE</div>
+</header>
+
+<main>
+<div class="core-area">
+ <div class="core"><span>J</span></div>
+ <div class="clock" id="clock">00:00:00</div>
+ <div class="date" id="date"></div>
+</div>
+
+<section class="panel">
+<h3>COMMUNICATION INTERFACE</h3>
+<div id="chat">
+ <div class="message jarvis">
+  <div class="label">JARVIS</div>
+  Good day. Systems initialized.
+  I am ready to assist you.
+  What shall we work on?
+ </div>
+</div>
+
+<div class="input-row">
+ <input id="input" placeholder="Talk to JARVIS..." autocomplete="off">
+ <button onclick="send()">SEND</button>
+</div>
+
+<div class="input-row">
+ <button class="voice" style="width:100%" onclick="listen()">🎙 VOICE INPUT</button>
+ <button class="voice" style="width:100%" onclick="speakLast()">🔊 SPEAK</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>SYSTEM MODULES</h3>
+<p>● Interface: <span style="color:#46e6b0">Active</span></p>
+<p>● Local memory: <span style="color:#46e6b0">Active</span></p>
+<p>● Voice system: <span style="color:#46e6b0">Available where supported</span></p>
+<p>● Cloud AI: <span style="color:#ffca67">Not connected yet</span></p>
+</section>
+
+<p class="small">
+JARVIS PERSONAL ASSISTANT<br>
+Version 1.0 — Prototype
+</p>
+</main>
+
+<footer>DESIGNED FOR YOUR PERSONAL WORKSPACE</footer>
+
+<script>
+const input=document.getElementById("input");
+const chat=document.getElementById("chat");
+let lastReply="Systems initialized. Ready when you are.";
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+ now.toLocaleTimeString();
+ document.getElementById("date").textContent=
+ now.toDateString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function addMessage(text,type){
+ const box=document.createElement("div");
+ box.className="message "+type;
+ const label=document.createElement("div");
+ label.className="label";
+ label.textContent=type==="user"?"YOU":"JARVIS";
+ const content=document.createElement("div");
+ content.textContent=text;
+ box.append(label,content);
+ chat.appendChild(box);
+ chat.scrollTop=chat.scrollHeight;
+ saveChat();
+}
+
+function saveChat(){
+ try{
+ localStorage.setItem("jarvisChat",chat.innerHTML);
+ }catch(e){}
+}
+
+function loadChat(){
+ try{
+ const saved=localStorage.getItem("jarvisChat");
+ if(saved)chat.innerHTML=saved;
+ }catch(e){}
+}
+loadChat();
+
+function reply(text){
+ const q=text.toLowerCase();
+ let answer;
+
+ if(q.includes("hello")||q.includes("hi"))
+ answer="Hello. It is good to have you back. How may I assist?";
+
+ else if(q.includes("time"))
+ answer="The current time is "+new Date().toLocaleTimeString();
+
+ else if(q.includes("date"))
+ answer="Today is "+new Date().toDateString();
+
+ else if(q.includes("who are you"))
+ answer="I am JARVIS, your personal assistant prototype.";
+
+ else if(q.includes("help"))
+ answer="Available commands: hello, time, date, who are you, and clear chat. My full AI brain is not connected yet.";
+
+ else if(q.includes("clear chat")){
+ localStorage.removeItem("jarvisChat");
+ chat.innerHTML="";
+ answer="Conversation cleared.";
+ }
+
+ else
+ answer="I have received your message. My local prototype brain cannot answer that yet. The next development stage will connect a real AI model.";
+
+ lastReply=answer;
+ addMessage(answer,"jarvis");
+}
+
+function send(){
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ reply(text);
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function speakLast(){
+ if(!("speechSynthesis" in window)){
+ alert("Speech output is not supported by this browser.");
+ return;
+ }
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(lastReply);
+ speech.rate=0.95;
+ speech.pitch=0.9;
+ speechSynthesis.speak(speech);
+}
+
+function listen(){
+ const SpeechRecognition=
+ window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+ alert("Voice input is not supported here. Try a supported version of Chrome.");
+ return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-US";
+ recognition.onresult=e=>{
+ input.value=e.results[0][0].transcript;
+ send();
+ };
+ recognition.onerror=()=>{
+ alert("Voice recognition could not start. Check microphone permission.");
+ };
+ recognition.start();
+}
+</script>
+</body>
+</html>
