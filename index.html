@@ -260,5 +260,37 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("JARVIS Supabase connection initialized.");
 </script>
+<div id="jarvis-auth" style="
+position:fixed;
+inset:0;
+background:#050b18;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+font-family:Arial,sans-serif;
+color:white;
+">
+  <div style="width:85%;max-width:360px;text-align:center;">
+    <h1 style="color:#39bfff;">J.A.R.V.I.S.</h1>
+    <p>Identity Verification Required</p>
+
+    <input id="jarvis-email" type="email" placeholder="Email address"
+      style="width:90%;padding:12px;margin:8px;border-radius:6px;">
+
+    <input id="jarvis-password" type="password" placeholder="Password"
+      style="width:90%;padding:12px;margin:8px;border-radius:6px;">
+
+    <button id="jarvis-signup" style="padding:12px;margin:8px;">
+      Create Account
+    </button>
+
+    <button id="jarvis-login" style="padding:12px;margin:8px;">
+      Sign In
+    </button>
+
+    <p id="jarvis-message"></p>
+  </div>
+</div>
 </body>
 </html>
